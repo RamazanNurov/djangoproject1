@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - FIDO2 Auth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">FIDO2 Auth</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active" href="login.html">Вход</a>
+                <a class="nav-link" href="register.html">Регистрация</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Вход в систему</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="login" class="form-label">Логин или Email</label>
+                                <input type="text" class="form-control" id="login" name="login" required>
+                            </div>
+
+                            <!-- Поле пароля (изначально скрыто) -->
+                            <div id="passwordField" class="mb-3" style="display: none;">
+                                <label for="password" class="form-label">Пароль</label>
+                                <input type="password" class="form-control" id="password" name="password">
+                            </div>
+
+                            <!-- Кнопка FIDO2 аутентификации (изначально скрыта) -->
+                            <div id="fido2Section" class="mb-3" style="display: none;">
+                                <div class="alert alert-info">
+                                    <p class="mb-2">Для этого аккаунта доступен безопасный вход</p>
+                                    <button type="button" id="fido2AuthBtn" class="btn btn-outline-primary">
+                                        Войти с помощью ключа безопасности
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary" id="loginBtn">
+                                    Продолжить
+                                </button>
+                            </div>
+
+                            <!-- Fallback ссылка -->
+                            <div id="passwordFallback" class="mt-2 text-center" style="display: none;">
+                                <a href="#" id="usePasswordLink">Войти с помощью пароля</a>
+                            </div>
+                        </form>
+
+                        <div class="mt-3 text-center">
+                            <p>Нет аккаунта? <a href="register.html">Зарегистрируйтесь здесь</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок уведомлений -->
+                <div id="alertContainer" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/webauthn.js"></script>
+    <script src="js/ui.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const loginInput = document.getElementById('login');
+            const passwordField = document.getElementById('passwordField');
+            const fido2Section = document.getElementById('fido2Section');
+            const loginBtn = document.getElementById('loginBtn');
+            const passwordFallback = document.getElementById('passwordFallback');
+            const usePasswordLink = document.getElementById('usePasswordLink');
+            const fido2AuthBtn = document.getElementById('fido2AuthBtn');
+
+            let currentLogin = '';
+
+            // Обработчик ввода логина
+            loginInput.addEventListener('blur', function() {
+                currentLogin = this.value.trim();
+                if (currentLogin) {
+                    // Здесь будет проверка на бекенде есть ли FIDO2 ключи
+                    // Пока эмулируем случайный выбор
+                    const hasFIDO2 = Math.random() > 0.5;
+
+                    if (hasFIDO2) {
+                        showFIDO2Option();
+                    } else {
+                        showPasswordField();
+                    }
+                }
+            });
+
+            // Обработчик основной формы
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (fido2Section.style.display !== 'none') {
+                    // Если показан FIDO2 - основная кнопка скрыта или делает что-то другое
+                    return;
+                }
+
+                const password = document.getElementById('password').value;
+                if (!password) {
+                    UI.showAlert('Введите пароль', 'warning');
+                    return;
+                }
+
+                // Здесь будет вызов API входа по паролю
+                UI.showAlert('Вход успешен!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            });
+
+            // Обработчик FIDO2 кнопки
+            fido2AuthBtn.addEventListener('click', function() {
+                WebAuthn.startAuthentication(currentLogin);
+            });
+
+            // Обработчик fallback на пароль
+            usePasswordLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPasswordField();
+            });
+
+            function showFIDO2Option() {
+                passwordField.style.display = 'none';
+                fido2Section.style.display = 'block';
+                passwordFallback.style.display = 'block';
+                loginBtn.style.display = 'none';
+            }
+
+            function showPasswordField() {
+                passwordField.style.display = 'block';
+                fido2Section.style.display = 'none';
+                passwordFallback.style.display = 'none';
+                loginBtn.style.display = 'block';
+                loginBtn.textContent = 'Войти';
+            }
+        });
+    </script>
+</body>
+</html>

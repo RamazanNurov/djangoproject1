@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - FIDO2 Auth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">FIDO2 Auth</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="login.html">Вход</a>
+                <a class="nav-link active" href="register.html">Регистрация</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Создание аккаунта</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Имя пользователя</label>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                                <div class="form-text">От 3 до 20 символов</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email адрес</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Пароль</label>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                                <div class="form-text">Минимум 8 символов</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">Подтверждение пароля</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                            </div>
+                        </form>
+
+                        <div class="mt-3 text-center">
+                            <p>Уже есть аккаунт? <a href="login.html">Войдите здесь</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок уведомлений -->
+                <div id="alertContainer" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+
+    <script>
+        // Инициализация страницы регистрации
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registerForm');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Валидация паролей
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (password !== confirmPassword) {
+                    UI.showAlert('Пароли не совпадают', 'danger');
+                    return;
+                }
+
+                if (password.length < 8) {
+                    UI.showAlert('Пароль должен содержать минимум 8 символов', 'danger');
+                    return;
+                }
+
+                // Здесь будет вызов API регистрации
+                UI.showAlert('Регистрация успешна! Теперь вы можете войти.', 'success');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
